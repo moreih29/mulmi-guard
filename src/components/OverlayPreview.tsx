@@ -54,7 +54,29 @@ export function OverlayPreview({
     const clampedX = Math.max(0, Math.min(100, x));
     const clampedY = Math.max(0, Math.min(100, y));
 
-    onPositionChange(dragging, { x: clampedX, y: clampedY });
+    // 네 모서리: 창 크기 조절 방식으로 드래그
+    // 한 모서리를 드래그하면 대각선 반대쪽은 고정, 인접한 모서리는 함께 이동
+    if (dragging === 'topLeft') {
+      // bottomRight는 고정
+      onPositionChange('topLeft', { x: clampedX, y: clampedY });
+      onPositionChange('topRight', { x: positions.topRight.x, y: clampedY });
+      onPositionChange('bottomLeft', { x: clampedX, y: positions.bottomLeft.y });
+    } else if (dragging === 'topRight') {
+      // bottomLeft는 고정
+      onPositionChange('topRight', { x: clampedX, y: clampedY });
+      onPositionChange('topLeft', { x: positions.topLeft.x, y: clampedY });
+      onPositionChange('bottomRight', { x: clampedX, y: positions.bottomRight.y });
+    } else if (dragging === 'bottomLeft') {
+      // topRight는 고정
+      onPositionChange('bottomLeft', { x: clampedX, y: clampedY });
+      onPositionChange('topLeft', { x: clampedX, y: positions.topLeft.y });
+      onPositionChange('bottomRight', { x: positions.bottomRight.x, y: clampedY });
+    } else if (dragging === 'bottomRight') {
+      // topLeft는 고정
+      onPositionChange('bottomRight', { x: clampedX, y: clampedY });
+      onPositionChange('topRight', { x: clampedX, y: positions.topRight.y });
+      onPositionChange('bottomLeft', { x: positions.bottomLeft.x, y: clampedY });
+    }
   };
 
   const handleMouseUp = () => {
@@ -109,11 +131,10 @@ export function OverlayPreview({
           cx={x}
           cy={y}
           r={12}
-          fill="white"
-          stroke={dragging === 'center' ? "#3b82f6" : "#94a3b8"}
+          fill="#e5e7eb"
+          stroke="#9ca3af"
           strokeWidth={3}
-          className="cursor-move hover:stroke-blue-500 transition-colors"
-          onMouseDown={handleMouseDown('center')}
+          className="cursor-not-allowed"
         />
       </g>
     );
@@ -137,8 +158,8 @@ export function OverlayPreview({
         "relative bg-gray-900 rounded-lg border-2 border-border",
         dragging && "cursor-move"
       )}
-      style={{ 
-        width: previewWidth + padding * 2, 
+      style={{
+        width: previewWidth + padding * 2,
         height: previewHeight + padding * 2,
         padding: `${padding}px`
       }}
@@ -146,8 +167,8 @@ export function OverlayPreview({
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
     >
-      <svg 
-        width={previewWidth} 
+      <svg
+        width={previewWidth}
         height={previewHeight}
       >
         {renderCorner(

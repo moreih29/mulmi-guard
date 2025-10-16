@@ -35,3 +35,12 @@ export const defaultSettings: OverlaySettings = {
 
 export const SETTINGS_KEY = "overlay-settings";
 
+export interface Preset {
+  id: string;
+  name: string;
+  settings: OverlaySettings;
+}
+
+export const PRESETS_KEY = "overlay-presets";
+export const MAX_PRESETS = 5;
+
